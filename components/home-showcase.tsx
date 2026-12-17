@@ -2,65 +2,67 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CATEGORIES, type CategoryConfig } from "@/lib/catalog";
+import type { CategoryConfig } from "@/lib/catalog";
 
-export default function HomeShowcase() {
-  const [activeSlug, setActiveSlug] = useState<CategoryConfig["slug"]>("clothes");
+export default function HomeShowcase({ categories }: { categories: CategoryConfig[] }) {
+  const [activeSlug, setActiveSlug] = useState<string>(categories[0]?.slug || "clothes");
   const activeCategory =
-    CATEGORIES.find((cat) => cat.slug === activeSlug) ?? CATEGORIES[0];
+    categories.find((cat) => cat.slug === activeSlug) ?? categories[0];
+
+  if (!activeCategory) return null;
 
   return (
     <>
-      {/* 5 Category Tiles */}
+      {/* Category Tiles */}
       <section
         id="categories"
-        className="mx-auto max-w-[1600px] px-4 py-10 sm:px-6 lg:px-8"
+        className="mx-auto max-w-[1600px] px-4 py-7 sm:px-6 sm:py-10 lg:px-8"
       >
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-700">
-            5 Core Categories
+        <div className="mb-3 flex flex-col gap-1 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-700 sm:text-xs">
+            Product Categories
           </p>
           <p className="text-xs text-neutral-500">
-            Select a category to preview products or open its full page
+            Tap any category to preview products below
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-          {CATEGORIES.map((category) => {
-            const isSelected = category.slug === activeSlug;
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          {categories.map((category) => {
+            const isSelected = category.slug === activeCategory.slug;
             return (
               <div
                 key={category.slug}
-                className={`group flex items-center gap-3 rounded-2xl border p-3 transition hover:-translate-y-0.5 hover:shadow-lg ${
+                className={`group flex items-center gap-2.5 rounded-xl border p-2.5 transition sm:rounded-2xl sm:p-3 ${
                   isSelected
-                    ? "border-red-600 bg-red-50/40 shadow-sm"
-                    : "border-neutral-200 bg-white hover:border-red-200"
+                    ? "border-red-600 bg-red-50/50 shadow-sm"
+                    : "border-neutral-200 bg-white hover:border-red-200 hover:shadow-md"
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setActiveSlug(category.slug)}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                 >
                   <img
                     src={category.image}
                     alt={category.shortName}
-                    className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16"
+                    className="h-10 w-10 shrink-0 rounded-lg object-cover sm:h-12 sm:w-12 sm:rounded-xl"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-extrabold text-neutral-950">
+                    <span className="block truncate text-xs font-extrabold text-neutral-950 sm:text-sm">
                       {category.shortName}
                     </span>
-                    <span className="mt-1 line-clamp-2 block text-[11px] leading-4 text-neutral-500">
-                      {category.shortTagline}
+                    <span className="hidden truncate text-[10px] text-neutral-500 sm:block">
+                      {category.products.length} items
                     </span>
                   </span>
                 </button>
                 <Link
                   href={`/${category.slug}`}
                   aria-label={`Open ${category.shortName} page`}
-                  title={`View all ${category.shortName}`}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-700 text-sm text-white transition hover:bg-neutral-950"
+                  title={`View ${category.shortName}`}
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-700 text-xs text-white transition hover:bg-neutral-950 sm:h-7 sm:w-7"
                 >
                   ↗
                 </Link>
@@ -71,24 +73,23 @@ export default function HomeShowcase() {
       </section>
 
       {/* Product Showcase filtered by selected category */}
-      <section className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <section className="mx-auto max-w-[1600px] px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
+        <div className="mb-5 flex flex-col justify-between gap-3 sm:mb-6 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-red-700">
-              Explore our categories
+            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-red-700 sm:text-xs">
+              Explore {activeCategory.shortName}
             </p>
-            <h2 className="text-2xl font-extrabold tracking-tight text-neutral-950 sm:text-3xl lg:text-4xl">
+            <h2 className="text-xl font-extrabold tracking-tight text-neutral-950 sm:text-3xl">
               {activeCategory.shortName} products ready to source.
             </h2>
-            <p className="mt-2 text-sm leading-6 text-neutral-600 sm:text-base">
-              Click any category below to preview related products, or open the
-              category page for full details.
+            <p className="mt-1.5 text-xs leading-5 text-neutral-600 sm:mt-2 sm:text-sm sm:leading-6">
+              {activeCategory.shortTagline || activeCategory.description}
             </p>
           </div>
 
           <Link
             href={`/${activeCategory.slug}`}
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-xs font-bold text-neutral-900 transition hover:border-red-700 hover:text-red-700 sm:self-auto sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-neutral-900 transition hover:border-red-700 hover:text-red-700 sm:px-4 sm:py-2.5 sm:text-sm"
           >
             View all {activeCategory.shortName} ↗
           </Link>
@@ -98,10 +99,10 @@ export default function HomeShowcase() {
         <div
           role="tablist"
           aria-label="Filter showcase by category"
-          className="mb-6 flex flex-wrap gap-2"
+          className="mb-5 flex gap-2 overflow-x-auto pb-1"
         >
-          {CATEGORIES.map((category) => {
-            const isSelected = category.slug === activeSlug;
+          {categories.map((category) => {
+            const isSelected = category.slug === activeCategory.slug;
             return (
               <button
                 key={category.slug}
@@ -109,7 +110,7 @@ export default function HomeShowcase() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveSlug(category.slug)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition sm:px-4 sm:py-2 sm:text-sm ${
                   isSelected
                     ? "bg-red-700 text-white shadow-sm"
                     : "border border-neutral-200 bg-white text-neutral-700 hover:border-red-300 hover:text-red-700"
@@ -121,45 +122,45 @@ export default function HomeShowcase() {
           })}
         </div>
 
-        {/* 4 Related Products for the Selected Category */}
+        {/* Related Products Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {activeCategory.products.map((product) => (
             <article
-              key={product.name}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-xl"
+              key={`${activeCategory.slug}-${product.name}`}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <div className="relative h-48 overflow-hidden bg-neutral-100">
+              <div className="relative h-44 overflow-hidden bg-neutral-100 sm:h-48">
                 <img
                   src={product.image}
                   alt={product.name}
                   loading="lazy"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-red-700">
+                <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-red-700">
                   {activeCategory.shortName}
                 </span>
               </div>
-              <div className="flex flex-1 flex-col p-4 sm:p-5">
-                <h3 className="text-base font-extrabold text-neutral-950">
+              <div className="flex flex-1 flex-col p-4">
+                <h3 className="text-sm font-extrabold text-neutral-950 sm:text-base">
                   {product.name}
                 </h3>
-                <p className="mt-2 flex-1 text-xs leading-5 text-neutral-600 sm:text-sm sm:leading-6">
+                <p className="mt-1.5 flex-1 text-xs leading-5 text-neutral-600 sm:text-sm sm:leading-6">
                   {product.description}
                 </p>
-                <div className="mt-4 flex items-center justify-between gap-3 pt-2">
+                <div className="mt-3.5 flex items-center justify-between gap-2 pt-1">
                   <Link
                     href={`/contact?service=${encodeURIComponent(
                       activeCategory.serviceName
                     )}&product=${encodeURIComponent(product.name)}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-neutral-950"
+                    className="inline-flex items-center gap-1 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-neutral-950"
                   >
                     Inquire Now <span aria-hidden="true">↗</span>
                   </Link>
                   <Link
                     href={`/${activeCategory.slug}`}
-                    className="text-xs font-bold text-neutral-500 hover:text-red-700"
+                    className="text-xs font-semibold text-neutral-500 hover:text-red-700"
                   >
-                    More in {activeCategory.shortName}
+                    Details →
                   </Link>
                 </div>
               </div>

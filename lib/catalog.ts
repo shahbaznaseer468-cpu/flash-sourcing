@@ -1,11 +1,13 @@
 export type ProductItem = {
+  id?: number;
   name: string;
   description: string;
   image: string;
 };
 
 export type CategoryConfig = {
-  slug: "clothes" | "shoes" | "electronics" | "hardware" | "kitchen";
+  id?: number;
+  slug: string;
   name: string;
   shortName: string;
   serviceName: string;
@@ -18,13 +20,33 @@ export type CategoryConfig = {
   sourcingNote: string;
 };
 
+export type SiteSettings = {
+  companyName: string;
+  tagline: string;
+  announcement: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  mapQuery: string;
+};
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  companyName: "FLASH SOURCING",
+  tagline: "Source smart. Ship confidently.",
+  announcement: "Your sourcing partner for product discovery and freight coordination",
+  phone: "0322 9344312",
+  whatsapp: "0322 9344312",
+  email: "flashsourcingagency@gmail.com",
+  address: "Flash Sourcing Agency, Lahore, Pakistan",
+  mapQuery: "Lahore,Pakistan",
+};
+
 /**
- * CENTRAL PRODUCT CATALOG
- * -----------------------
- * To add or edit products later:
- * 1. Find the category below (clothes, shoes, electronics, hardware, kitchen).
- * 2. Add, edit, or remove an entry in its `products` array.
- * 3. Both the Home page showcase and the category page update automatically.
+ * DEFAULT PRODUCT CATALOG (Fallback & Seed Source)
+ * ------------------------------------------------
+ * Once Supabase tables are seeded, all categories, products, and settings
+ * can be edited directly from the /admin dashboard without touching code.
  */
 export const CATEGORIES: CategoryConfig[] = [
   {
@@ -252,12 +274,53 @@ export const CATEGORIES: CategoryConfig[] = [
     sourcingNote:
       "Please include material, dimensions, intended use, food-contact requirements if applicable, packaging needs and quantity. Compliance and product availability are verified for the destination market.",
   },
+  {
+    slug: "perfumes",
+    name: "Perfumes",
+    shortName: "Perfumes",
+    serviceName: "Perfumes",
+    eyebrow: "Fragrance & packaging sourcing",
+    shortTagline: "Perfumes, attars & custom bottles",
+    description:
+      "Explore fragrance bottles, concentrated oils, ready-to-brand perfumes, and luxury gift packaging. Share volume sizes, bottle styles, and target quantities for sourcing options.",
+    image:
+      "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1200&q=85",
+    alt: "Luxury glass perfume bottles",
+    products: [
+      {
+        name: "Luxury Glass Perfume Bottles",
+        description:
+          "30ml, 50ml, and 100ml crystal-clear and frosted glass bottles with custom atomizers and caps.",
+        image:
+          "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",
+      },
+      {
+        name: "Eau de Parfum & Private Label",
+        description:
+          "OEM and private-label fragrance collections tailored for retail brands and boutiques.",
+        image:
+          "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85",
+      },
+      {
+        name: "Attar & Concentrated Oils",
+        description:
+          "Alcohol-free perfume oils, roll-on vials, and traditional oud-inspired fragrance blends.",
+        image:
+          "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=900&q=85",
+      },
+      {
+        name: "Gift Boxes & Travel Atomizers",
+        description:
+          "Magnetic rigid gift boxes, pocket spray atomizers, and custom-printed fragrance packaging.",
+        image:
+          "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=85",
+      },
+    ],
+    sourcingNote:
+      "Share whether you need empty bottles/packaging or finished fragrances, bottle capacity (ml), cap finish, box design, quantity, and destination shipping rules for liquids.",
+  },
 ];
 
-export function getCategoryBySlug(slug: CategoryConfig["slug"]): CategoryConfig {
-  const found = CATEGORIES.find((c) => c.slug === slug);
-  if (!found) {
-    throw new Error(`Unknown category slug: ${slug}`);
-  }
-  return found;
+export function getCategoryBySlug(slug: string): CategoryConfig | undefined {
+  return CATEGORIES.find((c) => c.slug === slug);
 }

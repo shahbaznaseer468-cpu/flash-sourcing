@@ -2,6 +2,7 @@ import Link from "next/link";
 import SiteShell from "@/components/site-shell";
 import HomeShowcase from "@/components/home-showcase";
 import { HeroSourcingEmblem, WhatsAppIcon } from "@/components/icons";
+import { formatWhatsAppUrl, getSiteData } from "@/lib/supabase";
 
 const steps = [
   {
@@ -29,22 +30,20 @@ const steps = [
 const freightOptions = [
   {
     title: "Sea Freight",
-    text: "A shipping option to consider for larger or less time-sensitive cargo.",
+    text: "Cost-effective option for larger shipments or flexible transit times.",
     icon: "🚢",
   },
   {
     title: "Air Freight",
-    text: "Explore air cargo options for shipments where speed matters.",
+    text: "Fast air cargo options for shipments where speed matters.",
     icon: "✈️",
   },
   {
     title: "Express Shipping",
-    text: "Ask about express services for eligible packages and destinations.",
+    text: "Door-to-door courier options for samples and urgent parcels.",
     icon: "📦",
   },
 ];
-
-const contactEmail = "flashsourcingagency@gmail.com";
 
 function ArrowIcon() {
   return <span aria-hidden="true">↗</span>;
@@ -60,35 +59,40 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="mb-8 max-w-2xl">
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-red-700">
+    <div className="mb-6 max-w-2xl sm:mb-8">
+      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-red-700 sm:text-xs">
         {eyebrow}
       </p>
-      <h2 className="text-2xl font-extrabold tracking-tight text-neutral-950 sm:text-3xl lg:text-4xl">
+      <h2 className="text-xl font-extrabold tracking-tight text-neutral-950 sm:text-3xl lg:text-4xl">
         {title}
       </h2>
-      <p className="mt-3 text-sm leading-7 text-neutral-600 sm:text-base">{description}</p>
+      <p className="mt-2 text-xs leading-6 text-neutral-600 sm:mt-3 sm:text-base sm:leading-7">
+        {description}
+      </p>
     </div>
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const { categories, settings } = await getSiteData();
+  const waUrl = formatWhatsAppUrl(settings.whatsapp);
+
   return (
     <SiteShell>
       {/* Hero */}
-      <section id="home" className="mx-auto max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden rounded-3xl bg-neutral-100">
-          <div className="absolute -right-24 -top-24 h-[380px] w-[380px] rounded-full bg-red-700 sm:h-[540px] sm:w-[540px]" />
+      <section id="home" className="mx-auto max-w-[1600px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+        <div className="relative isolate overflow-hidden rounded-2xl bg-neutral-100 sm:rounded-3xl">
+          <div className="absolute -right-24 -top-24 hidden h-[420px] w-[420px] rounded-full bg-red-700 sm:block lg:h-[540px] lg:w-[540px]" />
           <div className="absolute right-0 top-0 h-full w-full bg-gradient-to-r from-neutral-100 via-neutral-100/95 to-transparent" />
 
-          <div className="relative grid min-h-[440px] items-center gap-8 p-6 sm:p-10 lg:grid-cols-2 lg:p-14">
+          <div className="relative grid items-center gap-6 p-5 sm:p-10 lg:min-h-[430px] lg:grid-cols-2 lg:p-14">
             <div className="relative z-10 max-w-xl">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-red-800 sm:text-xs">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-red-800 sm:mb-5 sm:text-xs">
                 <span className="h-2 w-2 rounded-full bg-red-700" />
                 Sourcing made simpler
               </p>
 
-              <h1 className="text-3xl font-black leading-[1.08] tracking-[-0.04em] text-neutral-950 sm:text-5xl lg:text-6xl">
+              <h1 className="text-2xl font-black leading-[1.12] tracking-tight text-neutral-950 sm:text-4xl lg:text-6xl">
                 Your Products.
                 <br />
                 <span className="text-red-700">Sourced in China.</span>
@@ -96,77 +100,58 @@ export default function Home() {
                 Ready for Business.
               </h1>
 
-              <p className="mt-5 max-w-md text-sm leading-7 text-neutral-600 sm:text-base">
+              <p className="mt-3 max-w-md text-xs leading-6 text-neutral-600 sm:mt-5 sm:text-base sm:leading-7">
                 From product discovery to freight coordination, we help
-                businesses explore sourcing options and bring their ideas
-                closer to market.
+                businesses explore sourcing options and ship confidently.
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
                 <Link
                   href="/contact"
-                  className="rounded-lg bg-red-700 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-700/15 transition hover:-translate-y-0.5 hover:bg-red-800"
+                  className="rounded-lg bg-red-700 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-red-700/15 transition hover:bg-red-800 sm:px-6 sm:py-3.5 sm:text-sm"
                 >
                   Contact Us <ArrowIcon />
                 </Link>
                 <Link
                   href="/sourcing-services"
-                  className="rounded-lg border border-neutral-300 bg-white px-6 py-3.5 text-sm font-bold text-neutral-900 transition hover:border-red-700 hover:text-red-700"
+                  className="rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-xs font-bold text-neutral-900 transition hover:border-red-700 hover:text-red-700 sm:px-6 sm:py-3.5 sm:text-sm"
                 >
                   Explore Services
                 </Link>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-neutral-600">
-                <span>✓ 5 Product Categories</span>
+              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-semibold text-neutral-600 sm:mt-8 sm:gap-x-5 sm:text-xs">
+                <span>✓ {categories.length} Product Categories</span>
                 <span>✓ Sourcing &amp; Freight Coordination</span>
               </div>
             </div>
 
-            {/* Desktop Custom Sourcing & Freight Emblem (replaces old SALE image) */}
-            <div className="relative z-10 hidden min-h-[370px] items-center justify-center lg:flex">
-              <div className="relative h-[340px] w-[340px] xl:h-[380px] xl:w-[380px]">
+            {/* Desktop Custom Sourcing & Freight Emblem */}
+            <div className="relative z-10 hidden min-h-[350px] items-center justify-center lg:flex">
+              <div className="relative h-[330px] w-[330px] xl:h-[370px] xl:w-[370px]">
                 <HeroSourcingEmblem className="h-full w-full drop-shadow-2xl" />
-                <div className="absolute -left-8 bottom-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-xl">
+                <div className="absolute -left-6 bottom-4 rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-xl">
                   <p className="text-xs font-bold text-neutral-950">
                     One sourcing partner
                   </p>
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <p className="mt-0.5 text-[11px] text-neutral-500">
                     Products · Suppliers · Freight
                   </p>
                 </div>
-                <div className="absolute right-0 top-2 rounded-full bg-white px-4 py-2.5 text-xs font-extrabold text-red-700 shadow-lg">
+                <div className="absolute right-0 top-2 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-red-700 shadow-lg">
                   SOURCE <span className="text-neutral-900">SMART</span>
                 </div>
-              </div>
-            </div>
-
-            {/* Mobile & Tablet Sourcing Emblem */}
-            <div className="relative z-10 flex flex-col items-center gap-3 rounded-2xl border border-neutral-200 bg-white/80 p-5 backdrop-blur sm:flex-row sm:justify-between lg:hidden">
-              <div className="h-28 w-28 shrink-0 sm:h-32 sm:w-32">
-                <HeroSourcingEmblem className="h-full w-full" />
-              </div>
-              <div className="text-center sm:text-left">
-                <span className="inline-block rounded-full bg-red-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-red-700">
-                  Source Smart · Ship Confidently
-                </span>
-                <p className="mt-2 text-sm font-bold text-neutral-950">
-                  One partner for products, suppliers &amp; freight
-                </p>
-                <p className="mt-1 text-xs text-neutral-600">
-                  Sea, Air &amp; Express shipping from China to your door.
-                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Interactive 5 Category Tiles + Related Products Showcase */}
-      <HomeShowcase />
+      {/* Interactive Category Tiles + Related Products Showcase */}
+      <HomeShowcase categories={categories} />
 
       {/* Services */}
-      <section id="services" className="bg-neutral-50 py-14 sm:py-16">
+      <section id="services" className="bg-neutral-50 py-10 sm:py-16">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="How it works"
@@ -174,17 +159,17 @@ export default function Home() {
             description="A straightforward process to help you explore product sourcing and freight options for your business."
           />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
             {steps.map((step) => (
               <div
                 key={step.number}
-                className="rounded-2xl border border-neutral-200 bg-white p-6"
+                className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-6"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-sm font-black text-red-700">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-xs font-black text-red-700 sm:h-11 sm:w-11 sm:rounded-xl sm:text-sm">
                   {step.number}
                 </span>
-                <h3 className="mt-5 font-extrabold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-neutral-600">
+                <h3 className="mt-3 text-sm font-extrabold sm:mt-4 sm:text-base">{step.title}</h3>
+                <p className="mt-1.5 text-xs leading-5 text-neutral-600 sm:mt-2 sm:text-sm sm:leading-6">
                   {step.text}
                 </p>
               </div>
@@ -194,37 +179,37 @@ export default function Home() {
       </section>
 
       {/* Freight */}
-      <section id="freight" className="mx-auto max-w-[1600px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-        <div className="grid overflow-hidden rounded-3xl bg-neutral-950 lg:grid-cols-2">
-          <div className="p-7 sm:p-10 lg:p-12">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-400">
+      <section id="freight" className="mx-auto max-w-[1600px] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+        <div className="grid overflow-hidden rounded-2xl bg-neutral-950 sm:rounded-3xl lg:grid-cols-2">
+          <div className="p-5 sm:p-10 lg:p-12">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-400 sm:text-xs">
               Freight solutions
             </p>
-            <h2 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
+            <h2 className="mt-3 text-xl font-black tracking-tight text-white sm:mt-4 sm:text-3xl lg:text-4xl">
               Need to move products from China?
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-7 text-neutral-300">
+            <p className="mt-3 max-w-md text-xs leading-6 text-neutral-300 sm:mt-4 sm:text-sm sm:leading-7">
               Explore sea freight, air cargo and express shipping options
               based on your cargo, destination and delivery requirements.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
               <Link
                 href="/freight"
-                className="rounded-lg bg-red-700 px-5 py-3 text-sm font-bold text-white hover:bg-red-600"
+                className="rounded-lg bg-red-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-600 sm:px-5 sm:py-3 sm:text-sm"
               >
                 Get a Freight Quote <ArrowIcon />
               </Link>
               <Link
                 href="/contact?service=Freight%20Services"
-                className="rounded-lg border border-neutral-600 px-5 py-3 text-sm font-bold text-white hover:border-white"
+                className="rounded-lg border border-neutral-600 px-4 py-2.5 text-xs font-bold text-white hover:border-white sm:px-5 sm:py-3 sm:text-sm"
               >
                 Talk to Our Team
               </Link>
             </div>
           </div>
 
-          <div className="relative min-h-[260px] lg:min-h-full">
+          <div className="relative min-h-[200px] sm:min-h-[260px] lg:min-h-full">
             <img
               src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=1200&q=90"
               alt="Freight shipping containers"
@@ -234,15 +219,15 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-3 sm:gap-4">
           {freightOptions.map((option) => (
             <div
               key={option.title}
-              className="rounded-2xl border border-neutral-200 p-5"
+              className="rounded-2xl border border-neutral-200 p-4 sm:p-5"
             >
-              <span className="text-2xl">{option.icon}</span>
-              <h3 className="mt-3 font-extrabold">{option.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-neutral-600">
+              <span className="text-xl sm:text-2xl">{option.icon}</span>
+              <h3 className="mt-2 text-sm font-extrabold sm:mt-3 sm:text-base">{option.title}</h3>
+              <p className="mt-1 text-xs leading-5 text-neutral-600 sm:mt-2 sm:text-sm sm:leading-6">
                 {option.text}
               </p>
             </div>
@@ -251,35 +236,35 @@ export default function Home() {
       </section>
 
       {/* Contact CTA */}
-      <section id="contact" className="px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-[1600px] flex-col items-start justify-between gap-6 rounded-3xl bg-red-700 p-7 text-white sm:flex-row sm:items-center sm:p-10">
+      <section id="contact" className="px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
+        <div className="mx-auto flex max-w-[1600px] flex-col items-start justify-between gap-5 rounded-2xl bg-red-700 p-5 text-white sm:flex-row sm:items-center sm:rounded-3xl sm:p-10">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-100">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-100 sm:text-xs">
               Let&apos;s talk business
             </p>
-            <h2 className="mt-3 text-2xl font-black sm:text-3xl lg:text-4xl">
+            <h2 className="mt-2 text-xl font-black sm:mt-3 sm:text-3xl lg:text-4xl">
               Have a product in mind?
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-red-50">
+            <p className="mt-2 max-w-xl text-xs leading-5 text-red-50 sm:mt-3 sm:text-sm sm:leading-6">
               Share your product details and quantity. Our team can help
               you explore the next steps for sourcing and shipping.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <a
-              href={`mailto:${contactEmail}`}
-              className="shrink-0 rounded-lg bg-white px-5 py-3.5 text-sm font-extrabold text-red-700 transition hover:bg-neutral-100"
+              href={`mailto:${settings.email}`}
+              className="shrink-0 rounded-lg bg-white px-4 py-2.5 text-xs font-extrabold text-red-700 transition hover:bg-neutral-100 sm:px-5 sm:py-3.5 sm:text-sm"
             >
-              ✉ Send an Email <ArrowIcon />
+              ✉ Send Email <ArrowIcon />
             </a>
             <a
-              href="https://wa.me/923229344312"
+              href={waUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg border-2 border-white bg-transparent px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-white/10"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg border-2 border-white bg-transparent px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-white/10 sm:px-5 sm:py-3.5 sm:text-sm"
             >
               <WhatsAppIcon className="h-4 w-4" />
-              WhatsApp 0322 9344312
+              WhatsApp {settings.whatsapp}
             </a>
           </div>
         </div>

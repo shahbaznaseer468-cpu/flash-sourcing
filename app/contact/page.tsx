@@ -3,45 +3,58 @@ import SiteShell from "@/components/site-shell";
 import InquiryForm from "@/components/inquiry-form";
 import { ContentSection, PageHero, SectionTitle } from "@/components/page-sections";
 import { WhatsAppIcon } from "@/components/icons";
+import { formatTelUrl, formatWhatsAppUrl, getSiteData } from "@/lib/supabase";
 
 export const metadata = {
   title: "Contact Us | Flash Sourcing",
   description:
-    "Get in touch with Flash Sourcing. Send your product sourcing or freight inquiry directly via email, phone (0322 9344312), or WhatsApp.",
+    "Get in touch with Flash Sourcing. Send your product sourcing or freight inquiry directly via email, phone, or WhatsApp.",
 };
-
-const knownServices = [
-  "General Inquiry",
-  "Sourcing & Services",
-  "Clothes",
-  "Shoes",
-  "Electronics",
-  "Hardware",
-  "Kitchen Products",
-  "Freight Services",
-];
 
 async function FormWithParams({
   searchParams,
 }: {
   searchParams?: Promise<{ service?: string; product?: string }>;
 }) {
-  const params = searchParams ? await searchParams : {};
+  const [{ categories, settings }, params] = await Promise.all([
+    getSiteData(),
+    searchParams ? searchParams : Promise.resolve({} as { service?: string; product?: string }),
+  ]);
+
+  const serviceOptions = [
+    "General Inquiry",
+    "Sourcing & Services",
+    ...categories.map((c) => c.serviceName),
+    "Freight Services",
+  ];
+
   const rawService = params.service || "";
   const rawProduct = params.product || "";
-  const matchedService = knownServices.find(
+  const matchedService = serviceOptions.find(
     (s) => s.toLowerCase() === rawService.toLowerCase()
   );
   const defaultService = matchedService || "General Inquiry";
 
-  return <InquiryForm defaultService={defaultService} defaultProduct={rawProduct} />;
+  return (
+    <InquiryForm
+      defaultService={defaultService}
+      defaultProduct={rawProduct}
+      serviceOptions={serviceOptions}
+      contactEmail={settings.email}
+      whatsapp={settings.whatsapp}
+    />
+  );
 }
 
-export default function ContactPage({
+export default async function ContactPage({
   searchParams,
 }: {
   searchParams?: Promise<{ service?: string; product?: string }>;
 }) {
+  const { settings } = await getSiteData();
+  const waUrl = formatWhatsAppUrl(settings.whatsapp);
+  const telUrl = formatTelUrl(settings.phone);
+
   return (
     <SiteShell>
       <PageHero
@@ -50,6 +63,7 @@ export default function ContactPage({
         description="Have a product in mind or a freight question? Send your requirements and preferred contact details. You can also reach us directly by email, phone, or WhatsApp."
         image="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85"
         alt="Business team discussing a project"
+        whatsapp={settings.whatsapp}
       />
 
       <ContentSection>
@@ -60,72 +74,68 @@ export default function ContactPage({
               title="We would be glad to hear from you"
               description="Share your product details, quantity, specifications and destination. The more information you provide, the easier it is to understand your inquiry."
             />
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <a
-                href="mailto:flashsourcingagency@gmail.com"
-                className="flex items-start gap-4 rounded-2xl border border-neutral-200 p-5 transition hover:border-red-200"
+                href={`mailto:${settings.email}`}
+                className="flex items-start gap-3.5 rounded-2xl border border-neutral-200 p-4 transition hover:border-red-200 sm:gap-4 sm:p-5"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-xl text-red-700">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-lg text-red-700 sm:h-11 sm:w-11 sm:text-xl">
                   ✉
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-extrabold">Email Us Directly</span>
-                  <span className="mt-1 block break-all text-sm text-neutral-600">
-                    flashsourcingagency@gmail.com
+                  <span className="block text-sm font-extrabold sm:text-base">Email Us Directly</span>
+                  <span className="mt-0.5 block break-all text-xs text-neutral-600 sm:text-sm">
+                    {settings.email}
                   </span>
-                  <span className="mt-2 inline-flex items-center text-xs font-bold text-red-700">
+                  <span className="mt-1.5 inline-flex items-center text-xs font-bold text-red-700">
                     Open in your email app ↗
                   </span>
                 </span>
               </a>
 
               <a
-                href="https://wa.me/923229344312"
+                href={waUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-start gap-4 rounded-2xl border border-neutral-200 p-5 transition hover:border-[#25D366]"
+                className="flex items-start gap-3.5 rounded-2xl border border-neutral-200 p-4 transition hover:border-[#25D366] sm:gap-4 sm:p-5"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#25D366]/10 text-[#25D366]">
-                  <WhatsAppIcon className="h-6 w-6" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#25D366]/10 text-[#25D366] sm:h-11 sm:w-11">
+                  <WhatsAppIcon className="h-5 w-5 sm:h-6 sm:w-6" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-extrabold">WhatsApp</span>
-                  <span className="mt-1 block text-sm text-neutral-600">
-                    0322 9344312 (+92 322 9344312)
+                  <span className="block text-sm font-extrabold sm:text-base">WhatsApp</span>
+                  <span className="mt-0.5 block text-xs text-neutral-600 sm:text-sm">
+                    {settings.whatsapp}
                   </span>
-                  <span className="mt-2 inline-flex items-center text-xs font-bold text-[#128C7E]">
+                  <span className="mt-1.5 inline-flex items-center text-xs font-bold text-[#128C7E]">
                     Chat on WhatsApp ↗
                   </span>
                 </span>
               </a>
 
               <a
-                href="tel:+923229344312"
-                className="flex items-start gap-4 rounded-2xl border border-neutral-200 p-5 transition hover:border-red-200"
+                href={telUrl}
+                className="flex items-start gap-3.5 rounded-2xl border border-neutral-200 p-4 transition hover:border-red-200 sm:gap-4 sm:p-5"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-xl text-red-700">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-lg text-red-700 sm:h-11 sm:w-11 sm:text-xl">
                   ☎
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-extrabold">Phone Call</span>
-                  <span className="mt-1 block text-sm text-neutral-600">
-                    0322 9344312 (+92 322 9344312)
+                  <span className="block text-sm font-extrabold sm:text-base">Phone Call</span>
+                  <span className="mt-0.5 block text-xs text-neutral-600 sm:text-sm">
+                    {settings.phone}
                   </span>
                 </span>
               </a>
 
-              <div className="flex items-start gap-4 rounded-2xl border border-neutral-200 p-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-xl">
+              <div className="flex items-start gap-3.5 rounded-2xl border border-neutral-200 p-4 sm:gap-4 sm:p-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-lg sm:h-11 sm:w-11 sm:text-xl">
                   📍
                 </span>
                 <div className="min-w-0 flex-1">
-                  <span className="block font-extrabold">Office Address</span>
-                  <p className="mt-1 text-sm leading-6 text-neutral-600">
-                    Flash Sourcing Agency, Lahore, Pakistan
-                    <br />
-                    <span className="text-xs text-neutral-500">
-                      (Sourcing &amp; Freight Coordination Desk)
-                    </span>
+                  <span className="block text-sm font-extrabold sm:text-base">Office Address</span>
+                  <p className="mt-0.5 text-xs leading-5 text-neutral-600 sm:text-sm sm:leading-6">
+                    {settings.address}
                   </p>
                 </div>
               </div>
@@ -136,7 +146,7 @@ export default function ContactPage({
             <SectionTitle
               eyebrow="Send an inquiry"
               title="What can we help you source?"
-              description="Complete the fields below. The form prepares an email to flashsourcingagency@gmail.com in your email application."
+              description={`Complete the fields below. The form prepares an email to ${settings.email} in your email application.`}
             />
             <Suspense fallback={<InquiryForm defaultService="General Inquiry" />}>
               <FormWithParams searchParams={searchParams} />
@@ -152,11 +162,11 @@ export default function ContactPage({
           title="Find us on the map"
           description="Reach out online anytime or visit by appointment."
         />
-        <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm sm:rounded-3xl">
           <iframe
             title="Flash Sourcing Location Map"
-            src="https://www.google.com/maps?q=Lahore,Pakistan&output=embed"
-            className="h-72 w-full border-0 sm:h-96"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(settings.mapQuery)}&output=embed`}
+            className="h-64 w-full border-0 sm:h-96"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
