@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import type { CategoryConfig, ProductItem, SiteSettings } from "@/lib/catalog";
+import { ArrowLeft, ArrowUpRight, Camera, Mail, MapPin, Phone, Plus, Trash2 } from "lucide-react";
+import type { CategoryConfig, ContactNumberItem, ContactNumberType, ProductItem, SiteSettings } from "@/lib/catalog";
 
 type AdminDataResponse = {
   ok: boolean;
@@ -273,9 +274,10 @@ export default function AdminPage() {
 
           <Link
             href="/"
-            className="mt-4 block text-center text-xs font-semibold text-neutral-500 hover:text-red-700"
+            className="mt-4 inline-flex w-full items-center justify-center gap-1.5 text-center text-xs font-semibold text-neutral-500 hover:text-red-700"
           >
-            ← Back to Website
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Back to Website
           </Link>
         </form>
       </div>
@@ -301,9 +303,9 @@ export default function AdminPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-bold text-neutral-700 hover:border-red-700 hover:text-red-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-bold text-neutral-700 hover:border-red-700 hover:text-red-700"
             >
-              View Site ↗
+              View Site <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <button
               type="button"
@@ -444,18 +446,12 @@ export default function AdminPage() {
               </label>
 
               <div className="space-y-2">
-                <label className="block text-xs font-semibold">
-                  Product Image (Upload or paste URL) *
-                  <input
-                    required
-                    value={prodImage}
-                    onChange={(e) => setProdImage(e.target.value)}
-                    placeholder="https://..."
-                    className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                  />
-                </label>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-800 hover:bg-neutral-100">
-                  <span>{uploading ? "Uploading..." : "Upload Photo from Device"}</span>
+                <span className="block text-xs font-semibold">Product Image *</span>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-4 py-3 text-xs font-bold text-neutral-800 transition hover:border-red-500 hover:bg-red-50/30">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Camera className="h-4 w-4 text-red-700" aria-hidden="true" />
+                    {uploading ? "Uploading photo..." : "Upload Photo from Device"}
+                  </span>
                   <input
                     type="file"
                     accept="image/*"
@@ -467,11 +463,21 @@ export default function AdminPage() {
                     }}
                   />
                 </label>
+                <p className="text-[11px] text-neutral-500">
+                  Recommended: <strong>4:3 or 1:1</strong> (e.g. 800×600 or 800×800 px).
+                </p>
+                <input
+                  required
+                  value={prodImage}
+                  onChange={(e) => setProdImage(e.target.value)}
+                  placeholder="Or paste image URL (https://...)"
+                  className="w-full rounded-lg border border-neutral-200 px-3 py-1.5 text-xs text-neutral-600"
+                />
                 {prodImage && (
                   <img
                     src={prodImage}
                     alt="Preview"
-                    className="h-28 w-full rounded-xl border border-neutral-200 object-cover"
+                    className="h-32 w-full rounded-xl border border-neutral-200 object-cover"
                   />
                 )}
               </div>
@@ -644,18 +650,12 @@ export default function AdminPage() {
               </label>
 
               <div className="space-y-2">
-                <label className="block text-xs font-semibold">
-                  Category Banner Image *
-                  <input
-                    required
-                    value={catImage}
-                    onChange={(e) => setCatImage(e.target.value)}
-                    placeholder="https://..."
-                    className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                  />
-                </label>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-800 hover:bg-neutral-100">
-                  <span>{uploading ? "Uploading..." : "Upload Photo from Device"}</span>
+                <span className="block text-xs font-semibold">Category Banner Image *</span>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-4 py-3 text-xs font-bold text-neutral-800 transition hover:border-red-500 hover:bg-red-50/30">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Camera className="h-4 w-4 text-red-700" aria-hidden="true" />
+                    {uploading ? "Uploading photo..." : "Upload Photo from Device"}
+                  </span>
                   <input
                     type="file"
                     accept="image/*"
@@ -667,12 +667,22 @@ export default function AdminPage() {
                     }}
                   />
                 </label>
+                <p className="text-[11px] text-neutral-500">
+                  Recommended: <strong>16:9 or 3:2</strong> landscape (e.g. 1200×800 px).
+                </p>
+                <input
+                  required
+                  value={catImage}
+                  onChange={(e) => setCatImage(e.target.value)}
+                  placeholder="Or paste image URL (https://...)"
+                  className="w-full rounded-lg border border-neutral-200 px-3 py-1.5 text-xs text-neutral-600"
+                />
               </div>
 
               <div className="flex gap-2 pt-2">
                 <button
                   type="submit"
-                  disabled={saving || !fromDatabase}
+                  disabled={saving || !tablesReady}
                   className="rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50"
                 >
                   {saving ? "Saving..." : editingCatSlug ? "Update Category" : "Add Category"}
@@ -752,62 +762,189 @@ export default function AdminPage() {
         {tab === "settings" && settings && (
           <form
             onSubmit={handleSaveSettings}
-            className="max-w-2xl space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6"
+            className="max-w-3xl space-y-6 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6"
           >
-            <h2 className="text-base font-extrabold">Contact &amp; Site Settings</h2>
+            <div>
+              <h2 className="text-base font-extrabold">Contact &amp; Site Settings</h2>
+              <p className="mt-1 text-xs text-neutral-500">
+                Add multiple phone/WhatsApp numbers, multiple email addresses, and update your office location.
+              </p>
+            </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            {/* Multiple Phone & WhatsApp Numbers */}
+            <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-red-700" aria-hidden="true" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-neutral-800">
+                    Phone &amp; WhatsApp Numbers
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      contactNumbers: [
+                        ...settings.contactNumbers,
+                        { label: "", number: "", type: "both" },
+                      ],
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add Number
+                </button>
+              </div>
+
+              <div className="space-y-2.5">
+                {settings.contactNumbers.map((item: ContactNumberItem, idx: number) => (
+                  <div
+                    key={idx}
+                    className="grid gap-2 rounded-xl border border-neutral-200 bg-white p-3 sm:grid-cols-[1fr_1.2fr_1fr_auto]"
+                  >
+                    <input
+                      value={item.label || ""}
+                      onChange={(e) => {
+                        const updated = [...settings.contactNumbers];
+                        updated[idx] = { ...item, label: e.target.value };
+                        setSettings({ ...settings, contactNumbers: updated });
+                      }}
+                      placeholder="Label (e.g. Sales, Lahore)"
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-xs sm:text-sm"
+                    />
+                    <input
+                      required
+                      value={item.number}
+                      onChange={(e) => {
+                        const updated = [...settings.contactNumbers];
+                        updated[idx] = { ...item, number: e.target.value };
+                        setSettings({ ...settings, contactNumbers: updated });
+                      }}
+                      placeholder="e.g. 0322 9344312"
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-xs sm:text-sm"
+                    />
+                    <select
+                      value={item.type}
+                      onChange={(e) => {
+                        const updated = [...settings.contactNumbers];
+                        updated[idx] = {
+                          ...item,
+                          type: e.target.value as ContactNumberType,
+                        };
+                        setSettings({ ...settings, contactNumbers: updated });
+                      }}
+                      className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold sm:text-sm"
+                    >
+                      <option value="both">Phone &amp; WhatsApp</option>
+                      <option value="phone">Phone Call Only</option>
+                      <option value="whatsapp">WhatsApp Only</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={settings.contactNumbers.length <= 1}
+                      onClick={() => {
+                        const updated = settings.contactNumbers.filter((_, i) => i !== idx);
+                        setSettings({ ...settings, contactNumbers: updated });
+                      }}
+                      aria-label="Remove number"
+                      className="inline-flex items-center justify-center rounded-lg border border-red-200 px-2.5 py-2 text-red-700 hover:bg-red-50 disabled:opacity-40"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Multiple Email Addresses */}
+            <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-red-700" aria-hidden="true" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-neutral-800">
+                    Contact Emails
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      emails: [...settings.emails, ""],
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add Email
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {settings.emails.map((emailVal: string, idx: number) => (
+                  <div key={idx} className="flex gap-2">
+                    <input
+                      required
+                      type="email"
+                      value={emailVal}
+                      onChange={(e) => {
+                        const updated = [...settings.emails];
+                        updated[idx] = e.target.value;
+                        setSettings({ ...settings, emails: updated });
+                      }}
+                      placeholder="e.g. sales@flashsourcing.pk"
+                      className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+                    />
+                    <button
+                      type="button"
+                      disabled={settings.emails.length <= 1}
+                      onClick={() => {
+                        const updated = settings.emails.filter((_, i) => i !== idx);
+                        setSettings({ ...settings, emails: updated });
+                      }}
+                      aria-label="Remove email"
+                      className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-2.5 py-2 text-red-700 hover:bg-red-50 disabled:opacity-40"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Office Location & Map */}
+            <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-red-700" aria-hidden="true" />
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-neutral-800">
+                  Office Location &amp; Map
+                </h3>
+              </div>
+
               <label className="block text-xs font-semibold">
-                Phone Number
+                Office Address (Displayed on Website)
                 <input
                   required
-                  value={settings.phone}
-                  onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                  value={settings.address}
+                  onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+                  placeholder="e.g. Flash Sourcing Agency, Lahore, Pakistan"
+                  className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
                 />
               </label>
+
               <label className="block text-xs font-semibold">
-                WhatsApp Number
+                Google Map Location Query
                 <input
                   required
-                  value={settings.whatsapp}
-                  onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                  value={settings.mapQuery}
+                  onChange={(e) => setSettings({ ...settings, mapQuery: e.target.value })}
+                  placeholder="e.g. Lahore, Pakistan or Gulberg III, Lahore, Pakistan"
+                  className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
                 />
               </label>
             </div>
-
-            <label className="block text-xs font-semibold">
-              Contact Email
-              <input
-                required
-                type="email"
-                value={settings.email}
-                onChange={(e) => setSettings({ ...settings, email: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-              />
-            </label>
-
-            <label className="block text-xs font-semibold">
-              Office Address
-              <input
-                required
-                value={settings.address}
-                onChange={(e) => setSettings({ ...settings, address: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-              />
-            </label>
-
-            <label className="block text-xs font-semibold">
-              Google Map Location Query
-              <input
-                required
-                value={settings.mapQuery}
-                onChange={(e) => setSettings({ ...settings, mapQuery: e.target.value })}
-                placeholder="e.g. Gulberg III, Lahore, Pakistan"
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-              />
-            </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-xs font-semibold">

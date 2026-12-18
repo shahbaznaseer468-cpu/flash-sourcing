@@ -1,8 +1,17 @@
 import Link from "next/link";
+import { ArrowUpRight, CheckCircle2, Mail, Package, Plane, Ship } from "lucide-react";
 import SiteShell from "@/components/site-shell";
 import HomeShowcase from "@/components/home-showcase";
 import { HeroSourcingEmblem, WhatsAppIcon } from "@/components/icons";
+import { buildPageMetadata, SITE_URL } from "@/lib/seo";
 import { formatWhatsAppUrl, getSiteData } from "@/lib/supabase";
+
+export const metadata = buildPageMetadata({
+  title: "Flash Sourcing | China Product Sourcing & Freight Solutions",
+  description:
+    "Partner with Flash Sourcing for reliable China product sourcing, supplier verification, custom OEM/private label orders, and sea, air & express freight forwarding.",
+  path: "/",
+});
 
 const steps = [
   {
@@ -31,22 +40,22 @@ const freightOptions = [
   {
     title: "Sea Freight",
     text: "Cost-effective option for larger shipments or flexible transit times.",
-    icon: "🚢",
+    Icon: Ship,
   },
   {
     title: "Air Freight",
     text: "Fast air cargo options for shipments where speed matters.",
-    icon: "✈️",
+    Icon: Plane,
   },
   {
     title: "Express Shipping",
     text: "Door-to-door courier options for samples and urgent parcels.",
-    icon: "📦",
+    Icon: Package,
   },
 ];
 
 function ArrowIcon() {
-  return <span aria-hidden="true">↗</span>;
+  return <ArrowUpRight className="inline-block h-4 w-4" aria-hidden="true" />;
 }
 
 function SectionHeading({
@@ -77,8 +86,32 @@ export default async function Home() {
   const { categories, settings } = await getSiteData();
   const waUrl = formatWhatsAppUrl(settings.whatsapp);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: settings.companyName,
+    description: settings.announcement,
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
+    image: `${SITE_URL}/logo.png`,
+    telephone: settings.phone,
+    email: settings.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: settings.address,
+      addressLocality: "Lahore",
+      addressCountry: "PK",
+    },
+    areaServed: ["PK", "CN", "Worldwide"],
+    sameAs: [waUrl],
+  };
+
   return (
     <SiteShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Hero */}
       <section id="home" className="mx-auto max-w-[1600px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
         <div className="relative isolate overflow-hidden rounded-2xl bg-neutral-100 sm:rounded-3xl">
@@ -121,8 +154,14 @@ export default async function Home() {
               </div>
 
               <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-semibold text-neutral-600 sm:mt-8 sm:gap-x-5 sm:text-xs">
-                <span>✓ {categories.length} Product Categories</span>
-                <span>✓ Sourcing &amp; Freight Coordination</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-red-700" aria-hidden="true" />
+                  {categories.length} Product Categories
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-red-700" aria-hidden="true" />
+                  Sourcing &amp; Freight Coordination
+                </span>
               </div>
             </div>
 
@@ -220,18 +259,23 @@ export default async function Home() {
         </div>
 
         <div className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-3 sm:gap-4">
-          {freightOptions.map((option) => (
-            <div
-              key={option.title}
-              className="rounded-2xl border border-neutral-200 p-4 sm:p-5"
-            >
-              <span className="text-xl sm:text-2xl">{option.icon}</span>
-              <h3 className="mt-2 text-sm font-extrabold sm:mt-3 sm:text-base">{option.title}</h3>
-              <p className="mt-1 text-xs leading-5 text-neutral-600 sm:mt-2 sm:text-sm sm:leading-6">
-                {option.text}
-              </p>
-            </div>
-          ))}
+          {freightOptions.map((option) => {
+            const IconComponent = option.Icon;
+            return (
+              <div
+                key={option.title}
+                className="rounded-2xl border border-neutral-200 p-4 sm:p-5"
+              >
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-700 sm:h-11 sm:w-11">
+                  <IconComponent className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3 text-sm font-extrabold sm:mt-4 sm:text-base">{option.title}</h3>
+                <p className="mt-1 text-xs leading-5 text-neutral-600 sm:mt-2 sm:text-sm sm:leading-6">
+                  {option.text}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -253,9 +297,11 @@ export default async function Home() {
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <a
               href={`mailto:${settings.email}`}
-              className="shrink-0 rounded-lg bg-white px-4 py-2.5 text-xs font-extrabold text-red-700 transition hover:bg-neutral-100 sm:px-5 sm:py-3.5 sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-extrabold text-red-700 transition hover:bg-neutral-100 sm:px-5 sm:py-3.5 sm:text-sm"
             >
-              ✉ Send Email <ArrowIcon />
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Send Email
+              <ArrowIcon />
             </a>
             <a
               href={waUrl}
@@ -264,7 +310,7 @@ export default async function Home() {
               className="inline-flex shrink-0 items-center gap-2 rounded-lg border-2 border-white bg-transparent px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-white/10 sm:px-5 sm:py-3.5 sm:text-sm"
             >
               <WhatsAppIcon className="h-4 w-4" />
-              WhatsApp {settings.whatsapp}
+              WhatsApp
             </a>
           </div>
         </div>

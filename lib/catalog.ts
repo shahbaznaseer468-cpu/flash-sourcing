@@ -20,6 +20,14 @@ export type CategoryConfig = {
   sourcingNote: string;
 };
 
+export type ContactNumberType = "phone" | "whatsapp" | "both";
+
+export type ContactNumberItem = {
+  label?: string;
+  number: string;
+  type: ContactNumberType;
+};
+
 export type SiteSettings = {
   companyName: string;
   tagline: string;
@@ -27,6 +35,8 @@ export type SiteSettings = {
   phone: string;
   whatsapp: string;
   email: string;
+  contactNumbers: ContactNumberItem[];
+  emails: string[];
   address: string;
   mapQuery: string;
 };
@@ -38,6 +48,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phone: "0322 9344312",
   whatsapp: "0322 9344312",
   email: "flashsourcingagency@gmail.com",
+  contactNumbers: [{ label: "Primary", number: "0322 9344312", type: "both" }],
+  emails: ["flashsourcingagency@gmail.com"],
   address: "Flash Sourcing Agency, Lahore, Pakistan",
   mapQuery: "Lahore,Pakistan",
 };

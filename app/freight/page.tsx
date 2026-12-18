@@ -1,15 +1,18 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import SiteShell from "@/components/site-shell";
 import InquiryForm from "@/components/inquiry-form";
 import { ContentSection, InfoCard, PageHero, SectionTitle } from "@/components/page-sections";
 import { WhatsAppIcon } from "@/components/icons";
+import { buildPageMetadata } from "@/lib/seo";
 import { formatTelUrl, formatWhatsAppUrl, getSiteData } from "@/lib/supabase";
 
-export const metadata = {
-  title: "Freight Services | Flash Sourcing",
+export const metadata = buildPageMetadata({
+  title: "Freight Services (Sea, Air & Express) | Flash Sourcing",
   description:
-    "Ask Flash Sourcing about Sea, Air, and Express freight options, shipping steps, and destination-specific quotations.",
-};
+    "Ask Flash Sourcing about Sea, Air, and Express freight options from China, shipping steps, consolidation, and destination-specific quotations.",
+  path: "/freight",
+});
 
 const options = [
   {
@@ -115,7 +118,7 @@ export default async function FreightPage() {
                   href="#freight-quote"
                   className="mt-3.5 inline-flex items-center gap-1.5 self-start rounded-lg bg-red-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-neutral-950"
                 >
-                  Get a Quote ↗
+                  Get a Quote <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </article>
@@ -176,13 +179,15 @@ export default async function FreightPage() {
                   className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-neutral-800 hover:border-[#25D366] hover:text-[#128C7E]"
                 >
                   <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-                  WhatsApp ({settings.whatsapp}) ↗
+                  WhatsApp
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
                 <Link
                   href="/contact?service=Freight%20Services"
-                  className="inline-flex items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-neutral-800 hover:border-red-700 hover:text-red-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-neutral-800 hover:border-red-700 hover:text-red-700"
                 >
-                  Open Contact Page ↗
+                  Open Contact Page
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>

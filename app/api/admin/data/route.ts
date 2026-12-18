@@ -32,6 +32,36 @@ export async function POST(request: Request) {
 
     if (body.type === "settings" && body.action === "update") {
       const p = body.payload;
+      const rawNumbers = Array.isArray(p.contactNumbers) ? p.contactNumbers : [];
+      const contactNumbers = rawNumbers
+        .map((item) => {
+          const obj = item as { label?: unknown; number?: unknown; type?: unknown };
+          const num = String(obj?.number || "").trim();
+          const type =
+            obj?.type === "phone" || obj?.type === "whatsapp" || obj?.type === "both"
+              ? obj.type
+              : "both";
+          return {
+            label: String(obj?.label || "").trim(),
+            number: num,
+            type,
+          };
+        })
+        .filter((item) => item.number.length > 0);
+
+      const rawEmails = Array.isArray(p.emails) ? p.emails : [];
+      const contactEmails = rawEmails
+        .map((e) => String(e || "").trim())
+        .filter((e) => e.length > 0);
+
+      const primaryPhone =
+        contactNumbers.find((c) => c.type === "phone" || c.type === "both")?.number ||
+        String(p.phone || "");
+      const primaryWhatsapp =
+        contactNumbers.find((c) => c.type === "whatsapp" || c.type === "both")?.number ||
+        String(p.whatsapp || "");
+      const primaryEmail = contactEmails[0] || String(p.email || "");
+
       const res = await supabaseRest("site_settings?on_conflict=id", {
         method: "POST",
         useSecret: true,
@@ -41,9 +71,11 @@ export async function POST(request: Request) {
           company_name: String(p.companyName || "FLASH SOURCING"),
           tagline: String(p.tagline || ""),
           announcement: String(p.announcement || ""),
-          phone: String(p.phone || ""),
-          whatsapp: String(p.whatsapp || ""),
-          email: String(p.email || ""),
+          phone: primaryPhone,
+          whatsapp: primaryWhatsapp,
+          email: primaryEmail,
+          contact_numbers: contactNumbers,
+          contact_emails: contactEmails,
           address: String(p.address || ""),
           map_query: String(p.mapQuery || "Lahore,Pakistan"),
         },

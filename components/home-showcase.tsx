@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { CategoryConfig } from "@/lib/catalog";
 
 export default function HomeShowcase({ categories }: { categories: CategoryConfig[] }) {
@@ -64,7 +65,7 @@ export default function HomeShowcase({ categories }: { categories: CategoryConfi
                   title={`View ${category.shortName}`}
                   className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-700 text-xs text-white transition hover:bg-neutral-950 sm:h-7 sm:w-7"
                 >
-                  ↗
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             );
@@ -91,7 +92,8 @@ export default function HomeShowcase({ categories }: { categories: CategoryConfi
             href={`/${activeCategory.slug}`}
             className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-neutral-900 transition hover:border-red-700 hover:text-red-700 sm:px-4 sm:py-2.5 sm:text-sm"
           >
-            View all {activeCategory.shortName} ↗
+            View all {activeCategory.shortName}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
@@ -123,6 +125,23 @@ export default function HomeShowcase({ categories }: { categories: CategoryConfi
         </div>
 
         {/* Related Products Grid */}
+        {activeCategory.products.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-8 text-center">
+            <p className="text-sm font-bold text-neutral-900">
+              {activeCategory.shortName} catalog is ready for custom sourcing inquiries.
+            </p>
+            <p className="mt-1 text-xs text-neutral-600">
+              Share your product specifications, target quantity, and destination to get a quote.
+            </p>
+            <Link
+              href={`/contact?service=${encodeURIComponent(activeCategory.serviceName)}`}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-950"
+            >
+              Inquire About {activeCategory.shortName}
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {activeCategory.products.map((product) => (
             <article
@@ -154,19 +173,20 @@ export default function HomeShowcase({ categories }: { categories: CategoryConfi
                     )}&product=${encodeURIComponent(product.name)}`}
                     className="inline-flex items-center gap-1 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-neutral-950"
                   >
-                    Inquire Now <span aria-hidden="true">↗</span>
+                    Inquire Now <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <Link
                     href={`/${activeCategory.slug}`}
-                    className="text-xs font-semibold text-neutral-500 hover:text-red-700"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-red-700"
                   >
-                    Details →
+                    Details <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
             </article>
           ))}
         </div>
+        )}
       </section>
     </>
   );

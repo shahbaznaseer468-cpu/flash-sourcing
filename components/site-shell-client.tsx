@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { CloseIcon, MenuIcon, WhatsAppIcon } from "./icons";
 import type { CategoryConfig, SiteSettings } from "@/lib/catalog";
 
@@ -31,7 +32,15 @@ export default function SiteShellClient({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const waUrl = toWaUrl(settings.whatsapp);
-  const telUrl = toTelUrl(settings.phone);
+  const phoneNumbers = (settings.contactNumbers || []).filter(
+    (c) => c.type === "phone" || c.type === "both"
+  );
+  const displayPhones =
+    phoneNumbers.length > 0
+      ? phoneNumbers
+      : [{ label: "", number: settings.phone, type: "phone" as const }];
+  const displayEmails =
+    settings.emails && settings.emails.length > 0 ? settings.emails : [settings.email];
 
   const navItems: [string, string][] = [
     ["Home", "/"],
@@ -76,7 +85,7 @@ export default function SiteShellClient({
           {/* Desktop Navigation */}
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-4 text-xs font-semibold text-neutral-700 xl:flex"
+            className="hidden flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-neutral-700 xl:flex"
           >
             {navItems.map(([label, href]) => {
               const isActive = pathname === href;
@@ -97,9 +106,9 @@ export default function SiteShellClient({
           <div className="flex items-center gap-2">
             <Link
               href="/contact"
-              className="shrink-0 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-red-800 sm:px-4 sm:py-2.5 sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-red-800 sm:px-4 sm:py-2.5 sm:text-sm"
             >
-              Get Quote <span aria-hidden="true">↗</span>
+              Get Quote <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
 
             <button
@@ -190,13 +199,25 @@ export default function SiteShellClient({
           </div>
           <div>
             <h2 className="text-sm font-extrabold sm:text-base">Get in touch</h2>
-            <div className="mt-3 flex flex-col gap-2.5 break-words text-xs text-neutral-600 sm:text-sm">
-              <a href={`mailto:${settings.email}`} className="break-all hover:text-red-700">
-                {settings.email}
-              </a>
-              <a href={telUrl} className="hover:text-red-700">
-                Phone: {settings.phone}
-              </a>
+            <div className="mt-3 flex flex-col gap-2 break-words text-xs text-neutral-600 sm:text-sm">
+              {displayEmails.map((em) => (
+                <a key={em} href={`mailto:${em}`} className="break-all hover:text-red-700">
+                  {em}
+                </a>
+              ))}
+              {displayPhones.map((item, idx) => (
+                <a
+                  key={`${item.number}-${idx}`}
+                  href={toTelUrl(item.number)}
+                  className="hover:text-red-700"
+                >
+                  {item.label ? `${item.label}: ` : "Phone: "}
+                  {item.number}
+                </a>
+              ))}
+              {settings.address && (
+                <p className="text-xs text-neutral-500">{settings.address}</p>
+              )}
               <a
                 href={waUrl}
                 target="_blank"
@@ -204,7 +225,8 @@ export default function SiteShellClient({
                 className="inline-flex items-center gap-1.5 font-semibold text-[#128C7E] hover:text-[#25D366]"
               >
                 <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                WhatsApp: {settings.whatsapp} ↗
+                WhatsApp
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>

@@ -38,6 +38,8 @@ export async function POST() {
       phone: DEFAULT_SITE_SETTINGS.phone,
       whatsapp: DEFAULT_SITE_SETTINGS.whatsapp,
       email: DEFAULT_SITE_SETTINGS.email,
+      contact_numbers: DEFAULT_SITE_SETTINGS.contactNumbers,
+      contact_emails: DEFAULT_SITE_SETTINGS.emails,
       address: DEFAULT_SITE_SETTINGS.address,
       map_query: DEFAULT_SITE_SETTINGS.mapQuery,
     },

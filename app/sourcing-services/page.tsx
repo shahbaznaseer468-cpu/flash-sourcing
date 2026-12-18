@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import SiteShell from "@/components/site-shell";
 import { ContentSection, InfoCard, PageHero, SectionTitle } from "@/components/page-sections";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Sourcing & Services | Flash Sourcing",
-  description: "Explore product research, sourcing inquiries, supplier coordination and freight planning with Flash Sourcing.",
-};
+  description:
+    "Explore China product research, supplier verification, quotation coordination, and freight planning with Flash Sourcing.",
+  path: "/sourcing-services",
+});
 
 const services = [
   { title: "Product research", text: "Clarify your product idea, specifications, target quantity and destination market." },
@@ -36,7 +40,7 @@ export default function SourcingServicesPage() {
     <ContentSection>
       <div className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-neutral-950 p-7 text-white sm:p-10 lg:flex-row lg:items-center">
         <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-red-400">Start an inquiry</p><h2 className="mt-3 text-3xl font-black sm:text-4xl">What are you looking to source?</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">Send the product details, quantity and destination. We can use that information to discuss the next steps.</p></div>
-        <Link href="/contact?service=Sourcing%20%26%20Services" className="shrink-0 rounded-lg bg-red-700 px-5 py-3.5 text-sm font-bold text-white hover:bg-red-600">Request a Quote ↗</Link>
+        <Link href="/contact?service=Sourcing%20%26%20Services" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-red-700 px-5 py-3.5 text-sm font-bold text-white hover:bg-red-600">Request a Quote <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
       </div>
     </ContentSection>
   </SiteShell>;

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { WhatsAppIcon } from "./icons";
 
 export function PageHero({
@@ -38,9 +39,9 @@ export function PageHero({
           <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
             <Link
               href="/contact"
-              className="rounded-lg bg-red-700 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-800 sm:px-5 sm:py-3.5 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-800 sm:px-5 sm:py-3.5 sm:text-sm"
             >
-              Request a Quote ↗
+              Request a Quote <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <a
               href={waUrl}
@@ -49,7 +50,8 @@ export function PageHero({
               className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-xs font-bold text-neutral-900 transition hover:border-[#25D366] hover:text-[#128C7E] sm:py-3.5 sm:text-sm"
             >
               <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-              WhatsApp ({whatsapp}) ↗
+              WhatsApp
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>

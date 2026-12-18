@@ -3,6 +3,7 @@ import {
   CATEGORIES,
   DEFAULT_SITE_SETTINGS,
   type CategoryConfig,
+  type ContactNumberItem,
   type ProductItem,
   type SiteSettings,
 } from "./catalog";
@@ -110,9 +111,50 @@ type DbSettingsRow = {
   phone: string;
   whatsapp: string;
   email: string;
+  contact_numbers?: ContactNumberItem[] | null;
+  contact_emails?: string[] | null;
   address: string;
   map_query: string;
 };
+
+function normalizeContactNumbers(
+  rawList: ContactNumberItem[] | null | undefined,
+  fallbackPhone: string,
+  fallbackWhatsapp: string
+): ContactNumberItem[] {
+  if (Array.isArray(rawList) && rawList.length > 0) {
+    const cleaned = rawList
+      .filter((item) => item && typeof item.number === "string" && item.number.trim().length > 0)
+      .map((item) => ({
+        label: typeof item.label === "string" ? item.label.trim() : "",
+        number: item.number.trim(),
+        type: (item.type === "phone" || item.type === "whatsapp" || item.type === "both"
+          ? item.type
+          : "both") as ContactNumberItem["type"],
+      }));
+    if (cleaned.length > 0) return cleaned;
+  }
+
+  const p = fallbackPhone.trim();
+  const w = fallbackWhatsapp.trim();
+  if (p && w && p === w) {
+    return [{ label: "Primary", number: p, type: "both" }];
+  }
+  const result: ContactNumberItem[] = [];
+  if (p) result.push({ label: "Phone", number: p, type: "phone" });
+  if (w) result.push({ label: "WhatsApp", number: w, type: "whatsapp" });
+  return result.length > 0 ? result : DEFAULT_SITE_SETTINGS.contactNumbers;
+}
+
+function normalizeEmails(rawEmails: string[] | null | undefined, fallbackEmail: string): string[] {
+  if (Array.isArray(rawEmails) && rawEmails.length > 0) {
+    const cleaned = rawEmails
+      .filter((e) => typeof e === "string" && e.trim().length > 0)
+      .map((e) => e.trim());
+    if (cleaned.length > 0) return cleaned;
+  }
+  return fallbackEmail.trim() ? [fallbackEmail.trim()] : DEFAULT_SITE_SETTINGS.emails;
+}
 
 export async function getSiteData(): Promise<{
   categories: CategoryConfig[];
@@ -139,16 +181,38 @@ export async function getSiteData(): Promise<{
 
   const dbSettings = setRes.ok && setRes.data && setRes.data.length > 0 ? setRes.data[0] : null;
   const settings: SiteSettings = dbSettings
-    ? {
-        companyName: dbSettings.company_name || DEFAULT_SITE_SETTINGS.companyName,
-        tagline: dbSettings.tagline || DEFAULT_SITE_SETTINGS.tagline,
-        announcement: dbSettings.announcement || DEFAULT_SITE_SETTINGS.announcement,
-        phone: dbSettings.phone || DEFAULT_SITE_SETTINGS.phone,
-        whatsapp: dbSettings.whatsapp || DEFAULT_SITE_SETTINGS.whatsapp,
-        email: dbSettings.email || DEFAULT_SITE_SETTINGS.email,
-        address: dbSettings.address || DEFAULT_SITE_SETTINGS.address,
-        mapQuery: dbSettings.map_query || DEFAULT_SITE_SETTINGS.mapQuery,
-      }
+    ? (() => {
+        const contactNumbers = normalizeContactNumbers(
+          dbSettings.contact_numbers,
+          dbSettings.phone || DEFAULT_SITE_SETTINGS.phone,
+          dbSettings.whatsapp || DEFAULT_SITE_SETTINGS.whatsapp
+        );
+        const emails = normalizeEmails(
+          dbSettings.contact_emails,
+          dbSettings.email || DEFAULT_SITE_SETTINGS.email
+        );
+        const primaryPhone =
+          contactNumbers.find((c) => c.type === "phone" || c.type === "both")?.number ||
+          dbSettings.phone ||
+          DEFAULT_SITE_SETTINGS.phone;
+        const primaryWhatsapp =
+          contactNumbers.find((c) => c.type === "whatsapp" || c.type === "both")?.number ||
+          dbSettings.whatsapp ||
+          DEFAULT_SITE_SETTINGS.whatsapp;
+
+        return {
+          companyName: dbSettings.company_name || DEFAULT_SITE_SETTINGS.companyName,
+          tagline: dbSettings.tagline || DEFAULT_SITE_SETTINGS.tagline,
+          announcement: dbSettings.announcement || DEFAULT_SITE_SETTINGS.announcement,
+          phone: primaryPhone,
+          whatsapp: primaryWhatsapp,
+          email: emails[0] || DEFAULT_SITE_SETTINGS.email,
+          contactNumbers,
+          emails,
+          address: dbSettings.address || DEFAULT_SITE_SETTINGS.address,
+          mapQuery: dbSettings.map_query || DEFAULT_SITE_SETTINGS.mapQuery,
+        };
+      })()
     : DEFAULT_SITE_SETTINGS;
 
   if (!catRes.ok || !catRes.data || catRes.data.length === 0) {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import SiteShell from "./site-shell";
 import { ContentSection, InfoCard, PageHero, SectionTitle } from "./page-sections";
 import type { CategoryConfig } from "@/lib/catalog";
@@ -40,14 +41,14 @@ export default function CategoryPage({ category }: { category: CategoryConfig })
                 <p className="mt-2 flex-1 text-sm leading-6 text-neutral-600">
                   {product.description}
                 </p>
-                <Link
-                  href={`/contact?service=${encodeURIComponent(
-                    category.serviceName
-                  )}&product=${encodeURIComponent(product.name)}`}
-                  className="mt-4 inline-flex items-center gap-1.5 self-start rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-950"
-                >
-                  Inquire Now <span aria-hidden="true">↗</span>
-                </Link>
+                  <Link
+                    href={`/contact?service=${encodeURIComponent(
+                      category.serviceName
+                    )}&product=${encodeURIComponent(product.name)}`}
+                    className="mt-4 inline-flex items-center gap-1.5 self-start rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-950"
+                  >
+                    Inquire Now <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
               </div>
             </article>
           ))}
@@ -63,9 +64,9 @@ export default function CategoryPage({ category }: { category: CategoryConfig })
             />
             <Link
               href={`/contact?service=${encodeURIComponent(category.serviceName)}`}
-              className="inline-flex rounded-lg bg-red-700 px-5 py-3.5 text-sm font-bold text-white hover:bg-red-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-5 py-3.5 text-sm font-bold text-white hover:bg-red-800"
             >
-              Request a Quote ↗
+              Request a Quote <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

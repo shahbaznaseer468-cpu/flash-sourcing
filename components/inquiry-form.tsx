@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { WhatsAppIcon } from "./icons";
 
 type InquiryFormProps = {
@@ -151,9 +152,9 @@ export default function InquiryForm({
       <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
         <button
           type="submit"
-          className="rounded-lg bg-red-700 px-5 py-3 text-xs font-bold text-white transition hover:bg-red-800 sm:px-6 sm:py-3.5 sm:text-sm"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-5 py-3 text-xs font-bold text-white transition hover:bg-red-800 sm:px-6 sm:py-3.5 sm:text-sm"
         >
-          Send Inquiry via Email ↗
+          Send Inquiry via Email <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </button>
         <a
           href={waUrl}
@@ -191,7 +192,7 @@ export default function InquiryForm({
               rel="noreferrer"
               className="font-bold text-[#128C7E] underline"
             >
-              WhatsApp ({whatsapp})
+              WhatsApp
             </a>
             .
           </p>
